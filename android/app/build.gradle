@@ -1,0 +1,117 @@
+import groovy.json.JsonSlurper
+
+apply plugin: 'com.android.application'
+
+// Single source of truth for versioning: root package.json
+def packageJsonFile = rootProject.file('../package.json')
+if (!packageJsonFile.exists()) {
+    throw new GradleException("Missing root package.json at ${packageJsonFile.absolutePath}")
+}
+def packageJson = new JsonSlurper().parseText(packageJsonFile.text)
+def appVersionName = packageJson.version.toString().trim()
+def semverCore = appVersionName.tokenize('-')[0].tokenize('.')
+if (semverCore.size() != 3) {
+    throw new GradleException("package.json version must be SemVer MAJOR.MINOR.PATCH (got '${appVersionName}')")
+}
+def verMajor = semverCore[0].toInteger()
+def verMinor = semverCore[1].toInteger()
+def verPatch = semverCore[2].toInteger()
+if (verMinor >= 100 || verPatch >= 100) {
+    throw new GradleException("SemVer minor and patch must be < 100 for automatic versionCode mapping (got '${appVersionName}')")
+}
+// e.g. 1.0.0 -> 10000, 1.0.1 -> 10001, 1.2.3 -> 10203, 2.0.0 -> 20000
+def derivedVersionCode = verMajor * 10000 + verMinor * 100 + verPatch
+def envVersionCode = System.getenv("ANDROID_VERSION_CODE")
+def appVersionCode = project.hasProperty('versionCode')
+        ? project.property('versionCode').toInteger()
+        : (envVersionCode ? envVersionCode.toInteger() : derivedVersionCode)
+
+// Optional release signing from CI environment variables (never store keys or passwords in git)
+def releaseKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+def releaseKeystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+def releaseKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
+def releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+def releaseKeystoreFile = releaseKeystorePath
+        ? (new File(releaseKeystorePath).isAbsolute() ? new File(releaseKeystorePath) : rootProject.file("../${releaseKeystorePath}"))
+        : null
+def hasReleaseSigning = (releaseKeystoreFile != null
+        && releaseKeystoreFile.exists()
+        && releaseKeystorePassword
+        && releaseKeyAlias
+        && releaseKeyPassword)
+
+android {
+    namespace = "com.klausdev.vicecity"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.klausdev.vicecity"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode appVersionCode
+        versionName appVersionName
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+    androidResources {
+        // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+        // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+        ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+    }
+    if (hasReleaseSigning) {
+        signingConfigs {
+            release {
+                storeFile releaseKeystoreFile
+                storePassword releaseKeystorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            debuggable true
+            minifyEnabled false
+        }
+        release {
+            debuggable false
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

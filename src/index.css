@@ -1,0 +1,246 @@
+@import "tailwindcss";
+
+:root {
+  --vice-black: #000000;
+  --vice-deep: #05030a;
+  --vice-violet: #8b2cf5;
+  --vice-violet-bright: #a855f7;
+  --vice-blue: #00b4ff;
+  --vice-blue-bright: #38bdf8;
+  --vice-pink: #ff3e9d;
+  --font-display: "Oxanium", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--vice-black);
+  color: #f8fafc;
+  font-family: var(--font-sans);
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Stage 1: Cinematic logo entrance and subtle neon pulse (compositor-only) */
+@keyframes vice-logo-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  26% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(1.018);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.028);
+  }
+}
+
+@keyframes vice-ambient-halo {
+  0%,
+  100% {
+    opacity: 0.34;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.08);
+  }
+}
+
+/* Stage 2: Smooth shimmer traveling across the neon progress bar */
+@keyframes vice-bar-shimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+/* Stage 2: Very gentle key-art breathing while loading */
+@keyframes vice-backdrop-drift {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.032);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Stage 3: Smooth CTA reveal */
+@keyframes vice-cta-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Stage 3: Compositor-only neon aura pulse */
+@keyframes vice-cta-glow {
+  0%,
+  100% {
+    opacity: 0.52;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes vice-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-vice-logo {
+  animation: vice-logo-enter 5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-vice-halo {
+  animation: vice-ambient-halo 3.6s ease-in-out infinite;
+}
+
+.animate-vice-shimmer {
+  animation: vice-bar-shimmer 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-vice-backdrop {
+  animation: vice-backdrop-drift 28s ease-in-out infinite;
+}
+
+.animate-vice-cta-reveal {
+  animation: vice-cta-reveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-vice-cta-glow {
+  animation: vice-cta-glow 2.8s ease-in-out infinite;
+}
+
+.animate-vice-fade-in {
+  animation: vice-fade-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Primary VICE CITY button treatment */
+.vice-enter-button {
+  background-image: linear-gradient(110deg, #0095ff 0%, #6d28d9 48%, #c026d3 88%, #ec4899 100%);
+  background-size: 160% 160%;
+  background-position: 0% 50%;
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-position 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 180ms ease;
+}
+
+.vice-enter-button:hover {
+  background-position: 100% 50%;
+  transform: translateY(-2px) scale(1.015);
+  filter: brightness(1.1);
+}
+
+.vice-enter-button:active {
+  transform: translateY(0) scale(0.985);
+  filter: brightness(0.96);
+}
+
+.vice-enter-button:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 4px;
+}
+
+/* Custom studio range sliders (Hauteur & Âge) */
+.vice-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
+  cursor: pointer;
+}
+
+.vice-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #38bdf8 0%, #8b2cf5 100%);
+  border: 2px solid #f8fafc;
+  box-shadow: 0 0 12px rgba(139, 44, 245, 0.65);
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.vice-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+
+.vice-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #38bdf8 0%, #8b2cf5 100%);
+  border: 2px solid #f8fafc;
+  box-shadow: 0 0 12px rgba(139, 44, 245, 0.65);
+  cursor: pointer;
+}
+
+.vice-slider:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-vice-logo,
+  .animate-vice-halo,
+  .animate-vice-shimmer,
+  .animate-vice-backdrop,
+  .animate-vice-cta-reveal,
+  .animate-vice-cta-glow,
+  .animate-vice-fade-in {
+    animation: none !important;
+  }
+}

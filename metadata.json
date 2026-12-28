@@ -1,0 +1,6 @@
+{
+  "name": "VICE CITY",
+  "description": "Séquence de démarrage cinématographique de VICE CITY — jeu vidéo 3D Open World.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
