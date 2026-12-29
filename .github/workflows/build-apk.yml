@@ -26,12 +26,39 @@ jobs:
           cache: gradle
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+          accept-android-sdk-licenses: 'true'
 
-      - name: Ensure Android SDK 36 platform and build-tools are installed
+      - name: Accept Android licenses and install required SDK components
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
+          set +o pipefail
+          yes | sdkmanager --licenses > /dev/null
+          set -o pipefail
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Verify Android SDK components are installed
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK_ROOT" ]; then
+            echo "::error::ANDROID_HOME / ANDROID_SDK_ROOT is not set"
+            exit 1
+          fi
+          for dir in "platform-tools" "platforms/android-36" "build-tools/36.0.0"; do
+            if [ ! -d "$SDK_ROOT/$dir" ]; then
+              echo "::error::Missing Android SDK component directory: $SDK_ROOT/$dir"
+              exit 1
+            fi
+          done
+          INSTALLED="$(sdkmanager --list_installed)"
+          for pkg in "platform-tools" "platforms;android-36" "build-tools;36.0.0"; do
+            if ! echo "$INSTALLED" | grep -qF "$pkg"; then
+              echo "::error::Missing Android SDK package in sdkmanager: $pkg"
+              exit 1
+            fi
+            echo "Verified Android SDK component: $pkg"
+          done
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
